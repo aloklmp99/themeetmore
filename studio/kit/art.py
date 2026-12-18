@@ -4262,3 +4262,214 @@ def bg_bhoj_mandap():
 
 
 BACKGROUNDS.update({'alakapuri': bg_alakapuri, 'bhoj_mandap': bg_bhoj_mandap})
+
+
+# ---------------------------------------------------------------- Dattatreya Janma / Anasuya (added for story 022)
+SKIN['anasuya'] = '#D9A06C'
+SAREE['anasuya'] = ('#E9B04A', '#A6421E', '#C98E2E', '#7C2D12', '#F6D27A')   # simple turmeric-gold saree, rust border
+SKIN['saraswati'] = '#EFB98E'
+SAREE['saraswati'] = ('#FBF7EE', '#E8B84A', '#E2D8C4', '#C98A1B', '#F7C948')  # white saree, gold border
+JEWEL = JEWEL + ('saraswati',)
+
+
+def anasuya(Hh=760, **kw):
+    return person('anasuya', Hh, **kw)
+
+
+def atri(Hh=760, **kw):
+    """Maharshi Atri: white dhoti and shawl, white beard (matang figure recoloured)."""
+    im = matang(Hh, **kw)
+    im = _recolor(im, '#E0862A', '#F3EBDD', 8)
+    return _recolor(im, '#F2A33C', '#E6D9BE', 8)
+
+
+def sadhu(Hh=760, var=0, **kw):
+    """Disguised sages (trimurti in disguise): 0 saffron, 1 ash-grey, 2 ochre-red."""
+    im = matang(Hh, **kw)
+    if var == 1:
+        im = _recolor(_recolor(im, '#E0862A', '#8F8A84', 8), '#F2A33C', '#B1ACA4', 8)
+    elif var == 2:
+        im = _recolor(_recolor(im, '#E0862A', '#B5462E', 8), '#F2A33C', '#D2683E', 8)
+    return im
+
+
+def veena_img(Hh=420):
+    c = Cv(int(Hh * .5), Hh)
+    w = Hh * .5
+    c.line([(w * .5, Hh * .06), (w * .5, Hh * .9)], hx('#8A4B1E'), Hh * .045)
+    c.ell(w * .5, Hh * .2, w * .26, w * .26, hx('#C9772B'))
+    c.ell(w * .5, Hh * .8, w * .38, w * .38, hx('#B5652A'))
+    c.ell(w * .5, Hh * .8, w * .24, w * .24, hx('#D98A3E'))
+    for k in (-1, 0, 1):
+        c.line([(w * .5 + k * 5, Hh * .12), (w * .5 + k * 5, Hh * .86)], hx('#F4E7C2', 220), 1.4)
+    for y in (.06, .1):
+        c.line([(w * .4, Hh * y), (w * .6, Hh * y)], hx(GOLD), 4)
+    return c.out()
+
+
+def narada(Hh=760, **kw):
+    """Narada muni: saffron rishi with veena on shoulder."""
+    im = matang(Hh, **kw)
+    u = Hh / 10.0
+    pad = int(Hh * .16)
+    v = veena_img(int(4.6 * u)).rotate(-18, expand=True, resample=Image.BICUBIC)
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    out.alpha_composite(im)
+    out.alpha_composite(v, (int(im.width / 2 + .3 * u), int(pad + 1.2 * u)))
+    return out
+
+
+def baby_img(kind='vishnu', Hh=170):
+    """Swaddled divine infant: 'brahma' (golden, tiny crown), 'vishnu' (blue, tilak), 'shiva' (pale blue, moon & bun)."""
+    skin = {'brahma': '#E8A87C', 'vishnu': '#4F8EDB', 'shiva': '#A9C1DD'}[kind]
+    cloth = {'brahma': '#F08A24', 'vishnu': '#F4C430', 'shiva': '#E9E2D2'}[kind]
+    w = int(Hh * .9)
+    c = Cv(w, Hh)
+    cx = w / 2
+    c.ell(cx, Hh * .66, w * .4, Hh * .32, hx(cloth))
+    c.ell(cx, Hh * .7, w * .3, Hh * .2, hx('#FFF1D0', 120))
+    hr = Hh * .2
+    hy = Hh * .32
+    c.ell(cx, hy, hr, hr, hx(skin))
+    for k in (-1, 1):
+        c.arc(cx + k * hr * .38, hy, hr * .18, hr * .12, 200, 340, hx('#2A1208'), 2)
+    c.arc(cx, hy + hr * .35, hr * .22, hr * .14, 20, 160, hx('#8E2A2A'), 2)
+    for k in (-1, 1):
+        c.ell(cx + k * hr * .62, hy + hr * .3, hr * .14, hr * .1, hx('#F28C8C', 140))
+    if kind == 'brahma':
+        c.poly([(cx - hr * .6, hy - hr * .75), (cx - hr * .45, hy - hr * 1.25), (cx, hy - hr * .95), (cx + hr * .45, hy - hr * 1.25), (cx + hr * .6, hy - hr * .75)], hx(GOLD))
+    elif kind == 'vishnu':
+        c.poly([(cx - hr * .5, hy - hr * .8), (cx, hy - hr * 1.35), (cx + hr * .5, hy - hr * .8)], hx(GOLD))
+        c.line([(cx, hy - hr * .6), (cx, hy - hr * .25)], hx('#C8202E'), 3)
+    else:
+        c.ell(cx, hy - hr * .95, hr * .42, hr * .3, hx('#3A2618'))
+        c.arc(cx + hr * .35, hy - hr * 1.05, hr * .22, hr * .22, 120, 330, hx('#F4F7FF'), 4)
+        for k in (-1, 0, 1):
+            c.line([(cx - hr * .35, hy - hr * .5 + k * 4), (cx + hr * .35, hy - hr * .5 + k * 4)], hx('#F4F1EA'), 1.6)
+    return c.out()
+
+
+def palna_img(w=640, swing=0.0, babies=('brahma', 'vishnu', 'shiva'), frame=True):
+    """Wooden cradle (palna) on a frame; swing in -1..1 (radians*0.1) rocks the crib."""
+    Hh = int(w * .95)
+    c = Cv(w, Hh)
+    if frame:
+        for x in (w * .08, w * .92):
+            c.line([(x, Hh * .05), (x, Hh * .98)], hx('#7A4A22'), w * .035)
+        c.line([(w * .05, Hh * .06), (w * .95, Hh * .06)], hx('#8A5A2A'), w * .04)
+        for x in (w * .08, w * .92):
+            c.ell(x, Hh * .05, w * .03, w * .03, hx(GOLD))
+    im = c.out()
+    crib = Cv(w, int(Hh * .6))
+    ch = Hh * .6
+    for x in (w * .22, w * .78):
+        crib.line([(x, 0), (x, ch * .55)], hx('#D9B36A'), 3)
+    crib.poly([(w * .12, ch * .5), (w * .88, ch * .5), (w * .8, ch * .9), (w * .2, ch * .9)], hx('#B5262F'))
+    crib.rect(w * .12, ch * .47, w * .88, ch * .55, hx(GOLD))
+    for k in range(5):
+        crib.ell(w * (.25 + k * .125), ch * .72, w * .025, w * .025, hx(GOLD))
+    cim = crib.out()
+    bw = int(w * .22)
+    for k, b in enumerate(babies):
+        bi = baby_img(b, int(bw * 1.1))
+        cim.alpha_composite(bi, (int(w * (.3 + k * .2) - bi.width / 2), int(ch * .58 - bi.height * .8)))
+    # front rim over babies
+    fr_ = Cv(w, int(ch))
+    fr_.poly([(w * .12, ch * .5), (w * .88, ch * .5), (w * .86, ch * .6), (w * .14, ch * .6)], hx('#B5262F'))
+    fr_.rect(w * .12, ch * .47, w * .88, ch * .52, hx(GOLD))
+    cim.alpha_composite(fr_.out())
+    cim = cim.rotate(swing * 6, center=(w / 2, 0), resample=Image.BICUBIC)
+    im.alpha_composite(cim, (0, int(Hh * .07)))
+    return im
+
+
+def _head_crop(im, Hh, half=1.45, bottom=3.05):
+    u = Hh / 10.0
+    pad = int(Hh * .16)
+    cx = im.width / 2
+    return im.crop((int(cx - half * u), 0, int(cx + half * u), int(pad + bottom * u)))
+
+
+def dattatreya(Hh=760, t=0.0):
+    """Dattatreya: three heads (Brahma L, Vishnu centre, Shiva R) and six arms; saffron-gold aura."""
+    u = Hh / 10.0
+    pad = int(Hh * .16)
+    body = vishnu(Hh, bless=True, halo=False, t=t)
+    w, h = body.size
+    c = Cv(w, h)
+    cx = w / 2
+    hy = pad + 1.9 * u
+    for r, a in ((3.3, 50), (2.9, 80), (2.5, 110)):
+        c.ell(cx, hy, r * u, r * u, hx('#FFD27A', a))
+    skin = hx(SKIN['vishnu'])
+    shy = pad + 3.5 * u
+    for sg in (-1, 1):  # lowest rear pair
+        _arm(c, (cx + sg * .8 * u, shy), (cx + sg * 2.75 * u, pad + 3.9 * u), skin, .48 * u, sg)
+    im = c.out()
+    # attributes: trishul (R), kamandalu (L)
+    tr = Cv(int(1.2 * u), int(3.4 * u))
+    tr.line([(.6 * u, .3 * u), (.6 * u, 3.3 * u)], hx('#C9D6E6'), .12 * u)
+    for k in (-1, 0, 1):
+        tr.line([(.6 * u + k * .38 * u, .15 * u), (.6 * u + k * .3 * u, .75 * u)], hx('#E8EEF6'), .1 * u)
+    tr.line([(.2 * u, .75 * u), (1.0 * u, .75 * u)], hx('#C9D6E6'), .1 * u)
+    tri = tr.out()
+    im.alpha_composite(tri, (int(cx + 2.75 * u - tri.width / 2), int(pad + 3.9 * u - 2.0 * u)))
+    km = kamandalu_img(int(.95 * u))
+    im.alpha_composite(km, (int(cx - 2.75 * u - km.width / 2), int(pad + 3.9 * u - km.height * .45)))
+    im.alpha_composite(body)
+    for sg in (-1, 1):
+        if sg < 0:
+            src, hc = brahma(Hh), pad + 2.0 * u
+        else:
+            src, hc = shiva(Hh, trishul=False, halo=False), int(Hh * .3) + 1.6 * u
+        scx = src.width / 2
+        hd = src.crop((int(scx - 1.25 * u), int(hc - 2.5 * u), int(scx + 1.25 * u), int(hc + 1.15 * u)))
+        k = .84
+        hd = hd.resize((int(hd.width * k), int(hd.height * k)), Image.LANCZOS)
+        ha = np.array(hd)
+        n0 = int(ha.shape[0] * .78)
+        ramp = np.linspace(1, 0, ha.shape[0] - n0)[:, None]
+        ha[n0:, :, 3] = (ha[n0:, :, 3] * ramp).astype(np.uint8)
+        hd = Image.fromarray(ha, 'RGBA')
+        im.alpha_composite(hd, (int(cx + sg * 1.6 * u - hd.width / 2), int(pad + 1.9 * u - 2.5 * u * k)))
+    ctr = _head_crop(body, Hh, half=1.05, bottom=3.0)
+    im.alpha_composite(ctr, (int(cx - ctr.width / 2), 0))
+    return im
+
+
+def bg_atri_ashram():
+    """Chitrakoot forest ashram at golden morning: hills, river glint, kutia, banyan-like trees."""
+    cv = Cv(W, H)
+    cv.vgrad(0, 1200, hx('#FFD9A0'), hx('#FCEBCB'))
+    _sun(cv, 760, 520, 120, '#FFF3C8')
+    _hills(cv, 980, hx('#8FB27A'), 90, 22)
+    _hills(cv, 1060, hx('#6E9A5E'), 70, 23)
+    cv.vgrad(1040, H, hx('#7FB061'), hx('#3E6E34'))
+    cv.poly([(0, 1180), (1080, 1120), (1080, 1180), (0, 1240)], hx('#9FD3E8', 200))
+    _kutia(cv, 620, 1090, 360, 250)
+    _tree(cv, 120, 1120, 520)
+    _tree(cv, 980, 1110, 460)
+    _sparkles(cv, 18, 31, 200, 900)
+    _vignette(cv)
+    return cv
+
+
+def bg_trideva_lok():
+    """Starry divine space with three soft glows (Brahma gold, Vishnu blue, Shiva silver)."""
+    cv = Cv(W, H)
+    cv.vgrad(0, H, hx('#1B1440'), hx('#4A1E52'))
+    for x, y, col in ((250, 700, '#FFC86A'), (540, 560, '#7FB2FF'), (830, 700, '#D8E4F4')):
+        r = 300
+        yy, xx = np.mgrid[0:2 * r * S, 0:2 * r * S]
+        dd = np.sqrt((xx - r * S) ** 2 + (yy - r * S) ** 2) / (r * S)
+        arr = np.zeros((2 * r * S, 2 * r * S, 4), np.uint8)
+        arr[..., :3] = hx(col)[:3]
+        arr[..., 3] = (np.clip(1 - dd, 0, 1) ** 1.8 * 150).astype(np.uint8)
+        cv.im.alpha_composite(Image.fromarray(arr, 'RGBA'), (int((x - r) * S), int((y - r) * S)))
+    _sparkles(cv, 60, 7, 120, 1700, '#FFF1C0')
+    cv.rect(0, 1380, W, H, hx('#2E1238', 150))
+    _vignette(cv)
+    return cv
+
+
+BACKGROUNDS.update({'atri_ashram': bg_atri_ashram, 'trideva_lok': bg_trideva_lok})
